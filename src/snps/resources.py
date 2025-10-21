@@ -247,50 +247,6 @@ class Resources(metaclass=Singleton):
             self.get_reference_sequences(assembly=assembly, **kwargs)
         return self._reference_sequences
 
-    def get_gsa_resources(self):
-        """ Get resources for reading Global Screening Array files.
-
-        https://support.illumina.com/downloads/infinium-global-screening-array-v2-0-product-files.html
-
-        Returns
-        -------
-        dict
-        """
-        if not self._gsa_resources:
-            self._gsa_resources = self._load_gsa_resources(
-                self._get_path_gsa_rsid_map(), self._get_path_gsa_chrpos_map()
-            )
-        return self._gsa_resources
-
-    def get_opensnp_datadump_filenames(self):
-        """ Get filenames internal to the `openSNP <https://opensnp.org>`_ datadump zip.
-
-        Per openSNP, "the data is donated into the public domain using `CC0 1.0
-        <http://creativecommons.org/publicdomain/zero/1.0/>`_."
-
-        Notes
-        -----
-        This function can download over 27GB of data. If the download is not successful,
-        try using a different tool like `wget` or `curl` to download the file and move it
-        to the resources directory (see `_get_path_opensnp_datadump`).
-
-        Returns
-        -------
-        filenames : list of str
-            filenames internal to the openSNP datadump
-
-        References
-        ----------
-        1. Greshake B, Bayer PE, Rausch H, Reda J (2014), "openSNP-A Crowdsourced Web Resource
-           for Personal Genomics," PLOS ONE, 9(3): e89204,
-           https://doi.org/10.1371/journal.pone.0089204
-        """
-        if not self._opensnp_datadump_filenames:
-            self._opensnp_datadump_filenames = self._get_opensnp_datadump_filenames(
-                self._get_path_opensnp_datadump()
-            )
-        return self._opensnp_datadump_filenames
-
     def load_opensnp_datadump_file(self, filename):
         """ Load the specified file from the openSNP datadump.
 
@@ -572,26 +528,6 @@ class Resources(metaclass=Singleton):
                         # remove temp file
                         os.remove(f_tmp.name)
 
-    def _load_gsa_resources(self, rsid_map, chrpos_map):
-        d = {}
-
-        with gzip.open(rsid_map, "rb") as f:
-            gsa_rsid_map = f.read().decode("utf-8")
-
-        d["rsid_map"] = dict(
-            (x.split("\t")[0], x.split("\t")[1]) for x in gsa_rsid_map.split("\n")[:-1]
-        )
-
-        with gzip.open(chrpos_map, "rb") as f:
-            gsa_chrpos_map = f.read().decode("utf-8")
-
-        d["chrpos_map"] = dict(
-            (x.split("\t")[0], x.split("\t")[1] + ":" + x.split("\t")[2])
-            for x in gsa_chrpos_map.split("\n")[:-1]
-        )
-
-        return d
-
     def _get_path_gsa_rsid_map(self):
         return self._download_file(
             "https://sano-public.s3.eu-west-2.amazonaws.com/gsa_rsid_map.txt.gz",
@@ -602,12 +538,6 @@ class Resources(metaclass=Singleton):
         return self._download_file(
             "https://sano-public.s3.eu-west-2.amazonaws.com/gsa_chrpos_map.txt.gz",
             "gsa_chrpos_map.txt.gz",
-        )
-
-    def _get_path_opensnp_datadump(self):
-        return self._download_file(
-            "https://opensnp.org/data/zip/opensnp_datadump.current.zip",
-            "opensnp_datadump.current.zip",
         )
 
     def _download_file(self, url, filename, compress=False, timeout=30):
