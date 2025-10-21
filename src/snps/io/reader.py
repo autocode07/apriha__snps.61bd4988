@@ -744,11 +744,8 @@ class Reader:
                 df = parse("rsID", 1)
             else:
                 df = parse("SNP.Name", 0)
-
-            df["genotype"] = df["Allele1...Top"] + df["Allele2...Top"]
             df.rename(columns={"Chr": "chrom", "Position": "pos"}, inplace=True)
             df.index.name = "rsid"
-            df = df[["chrom", "pos", "genotype"]]
 
             return (df,)
 
